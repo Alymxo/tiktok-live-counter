@@ -39,6 +39,17 @@
     text-shadow: 2px 2px 5px black;
   }
 
+  /* Animatie voor counter verandering */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  .counter.animate {
+    animation: pop 0.3s ease;
+  }
+
   /* Moderator knoppen */
   #controls {
     display: none;
@@ -113,18 +124,33 @@
   const schreeuwDisplay = document.getElementById('schreeuwCounter');
   const controls = document.getElementById('controls');
 
-  // Realtime listeners
+  // Realtime listeners met animatie
   db.ref('vloek').on('value', snapshot => {
-    vloekDisplay.textContent = snapshot.val() || 0;
-  });
-  db.ref('schreeuw').on('value', snapshot => {
-    schreeuwDisplay.textContent = snapshot.val() || 0;
+    const newValue = snapshot.val() || 0;
+    if (vloekDisplay.textContent != newValue) {
+      vloekDisplay.textContent = newValue;
+      vloekDisplay.classList.add('animate');
+      setTimeout(() => vloekDisplay.classList.remove('animate'), 300);
+    }
   });
 
-  // Moderator functies
+  db.ref('schreeuw').on('value', snapshot => {
+    const newValue = snapshot.val() || 0;
+    if (schreeuwDisplay.textContent != newValue) {
+      schreeuwDisplay.textContent = newValue;
+      schreeuwDisplay.classList.add('animate');
+      setTimeout(() => schreeuwDisplay.classList.remove('animate'), 300);
+    }
+  });
+
+  // Moderator functies (niet in de min)
   window.changeCounter = function(counterName, amount) {
-    db.ref(counterName).transaction(current => (current || 0) + amount);
+    db.ref(counterName).transaction(current => {
+      const newValue = (current || 0) + amount;
+      return newValue < 0 ? 0 : newValue; // voorkomt negatieve waarden
+    });
   }
+
   window.resetCounter = function(counterName) {
     db.ref(counterName).set(0);
   }
@@ -139,5 +165,3 @@
 
 </body>
 </html>
-
-
