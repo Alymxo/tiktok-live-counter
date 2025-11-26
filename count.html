@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>TikTok Live 2 Counters Overlay</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #FF66B0; /* roze achtergrond */
+    color: yellow;    /* gele tekst/cijfers */
+    text-align: center;
+    user-select: none;
+  }
+
+  /* Container voor de twee counters naast elkaar */
+  .counter-container {
+    display: flex;
+    justify-content: center;
+    gap: 150px; /* ruimte tussen counters */
+    margin-top: 50px;
+  }
+
+  .counter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .counter-label {
+    font-size: 50px;
+    margin-bottom: 20px;
+  }
+
+  .counter {
+    font-size: 120px;
+    font-weight: bold;
+    text-shadow: 2px 2px 5px black;
+  }
+
+  /* Moderator knoppen */
+  #controls {
+    display: none;
+    margin-top: 50px;
+    text-align: center;
+  }
+
+  .controls-section {
+    margin-bottom: 20px;
+  }
+
+  button {
+    padding: 10px 20px;
+    margin: 0 10px;
+    font-size: 30px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- Counters -->
+<div class="counter-container">
+  <div class="counter-box">
+    <div class="counter-label">Vloek</div>
+    <div id="vloekCounter" class="counter">0</div>
+  </div>
+  <div class="counter-box">
+    <div class="counter-label">Gil</div>
+    <div id="schreeuwCounter" class="counter">0</div>
+  </div>
+</div>
+
+<!-- Moderator knoppen -->
+<div id="controls">
+  <div class="controls-section">
+    <h2>Vloek Counter</h2>
+    <button onclick="changeCounter('vloek', 1)">+1</button>
+    <button onclick="changeCounter('vloek', -1)">-1</button>
+    <button onclick="resetCounter('vloek')">Reset</button>
+  </div>
+  <div class="controls-section">
+    <h2>Gil Counter</h2>
+    <button onclick="changeCounter('schreeuw', 1)">+1</button>
+    <button onclick="changeCounter('schreeuw', -1)">-1</button>
+    <button onclick="resetCounter('schreeuw')">Reset</button>
+  </div>
+</div>
+
+<!-- Firebase compat scripts -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+(function() {
+  // Firebase configuratie
+  const firebaseConfig = {
+    apiKey: "AIzaSyDs1d2QWETIZ5W_UtQ-dQUEJ2xW-5oaAFg",
+    authDomain: "tiktokcounter-d9832.firebaseapp.com",
+    databaseURL: "https://tiktokcounter-d9832-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "tiktokcounter-d9832",
+    storageBucket: "tiktokcounter-d9832.firebasestorage.app",
+    messagingSenderId: "594586075158",
+    appId: "1:594586075158:web:cb5dd613705ea67f943537"
+  };
+
+  // Firebase initialiseren
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const vloekDisplay = document.getElementById('vloekCounter');
+  const schreeuwDisplay = document.getElementById('schreeuwCounter');
+  const controls = document.getElementById('controls');
+
+  // Realtime listeners
+  db.ref('vloek').on('value', snapshot => {
+    vloekDisplay.textContent = snapshot.val() || 0;
+  });
+  db.ref('schreeuw').on('value', snapshot => {
+    schreeuwDisplay.textContent = snapshot.val() || 0;
+  });
+
+  // Moderator functies
+  window.changeCounter = function(counterName, amount) {
+    db.ref(counterName).transaction(current => (current || 0) + amount);
+  }
+  window.resetCounter = function(counterName) {
+    db.ref(counterName).set(0);
+  }
+
+  // Mod-knoppen zichtbaar via ?mod=1
+  const urlParams = new URLSearchParams(window.location.search);
+  if(urlParams.get('mod') === '1' && controls) {
+    controls.style.display = 'block';
+  }
+})();
+</script>
+
+</body>
+</html>
